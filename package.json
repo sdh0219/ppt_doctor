@@ -18,7 +18,7 @@
     "package": "npm run build && electron-builder --win"
   },
   "dependencies": {
-    "ollama": "^0.5.14",
+    "openai": "^6.39.0",
     "pptxgenjs": "^3.12.0"
   },
   "devDependencies": {

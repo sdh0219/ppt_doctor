@@ -1,14 +1,5 @@
 import { create } from 'zustand'
-import type { AppStore, Outline, SlideOutline, OllamaStatus, PptTemplate } from '../types'
-
-const defaultOllamaStatus: OllamaStatus = {
-  installed: false,
-  running: false,
-  modelReady: false,
-  modelName: 'qwen2.5:7b',
-  downloading: false,
-  downloadProgress: 0
-}
+import type { AppStore, Outline, SlideOutline, ProviderConfig, PptTemplate } from '../types'
 
 const defaultTemplate: PptTemplate = {
   name: '专业蓝',
@@ -63,9 +54,10 @@ export const useStore = create<AppStore>((set) => ({
       slides.splice(toIndex, 0, moved)
       return { outline: { ...state.outline, slides } }
     }),
-  ollamaStatus: defaultOllamaStatus,
-  setOllamaStatus: (status: Partial<OllamaStatus>) =>
-    set((state) => ({ ollamaStatus: { ...state.ollamaStatus, ...status } })),
+  providers: [],
+  setProviders: (providers: ProviderConfig[]) => set({ providers }),
+  activeProvider: null,
+  setActiveProvider: (provider: ProviderConfig | null) => set({ activeProvider: provider }),
   generating: false,
   setGenerating: (val: boolean) => set({ generating: val }),
   currentTemplate: defaultTemplate,
@@ -73,5 +65,7 @@ export const useStore = create<AppStore>((set) => ({
   selectedSlideId: null,
   setSelectedSlideId: (id: string | null) => set({ selectedSlideId: id }),
   pptFilePath: null,
-  setPptFilePath: (path: string | null) => set({ pptFilePath: path })
+  setPptFilePath: (path: string | null) => set({ pptFilePath: path }),
+  showSettings: false,
+  setShowSettings: (val: boolean) => set({ showSettings: val })
 }))

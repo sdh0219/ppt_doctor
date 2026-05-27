@@ -1,11 +1,14 @@
 import React from 'react'
-import { InputBar } from './InputBar'
-import { OutlineEditor } from './OutlineEditor'
-import { PptPreview } from './PptPreview'
-import { Toolbar } from './Toolbar'
-import { ModelStatus } from './ModelStatus'
+import InputBar from './InputBar'
+import OutlineEditor from './OutlineEditor'
+import PptPreview from './PptPreview'
+import Toolbar from './Toolbar'
+import ModelStatus from './ModelStatus'
+import { useStore } from '../store/useStore'
 
-export const MainLayout: React.FC = () => {
+const MainLayout: React.FC = () => {
+  const setShowSettings = useStore((s) => s.setShowSettings)
+
   return (
     <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header style={{
@@ -19,6 +22,13 @@ export const MainLayout: React.FC = () => {
         <InputBar />
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <ModelStatus />
+          <button
+            className="btn"
+            onClick={() => setShowSettings(true)}
+            title="模型设置"
+          >
+            ⚙️ 设置
+          </button>
           <Toolbar />
         </div>
       </header>
@@ -36,3 +46,5 @@ export const MainLayout: React.FC = () => {
     </div>
   )
 }
+
+export default MainLayout

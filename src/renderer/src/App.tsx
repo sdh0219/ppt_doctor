@@ -1,29 +1,28 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from './store/useStore'
-import { SetupWizard } from './components/SetupWizard'
-import { MainLayout } from './components/MainLayout'
+import MainLayout from './components/MainLayout'
+import Settings from './components/Settings'
+import { api } from './api'
 import './styles/global.css'
 
 const App: React.FC = () => {
   const [checking, setChecking] = useState(true)
-  const ollamaStatus = useStore((s) => s.ollamaStatus)
-  const setOllamaStatus = useStore((s) => s.setOllamaStatus)
+  const showSettings = useStore((s) => s.showSettings)
+  const setProviders = useStore((s) => s.setProviders)
+  const setActiveProvider = useStore((s) => s.setActiveProvider)
 
   useEffect(() => {
-    checkOllamaStatus()
+    initApp()
   }, [])
 
-  const checkOllamaStatus = async () => {
+  const initApp = async () => {
     try {
-      const status = await window.electronAPI.ollamaCheckStatus()
-      setOllamaStatus({
-        installed: status.installed,
-        running: status.running,
-        modelReady: status.modelReady,
-        modelName: status.modelName
-      })
+      const list = await api.providerGetAll()
+      setProviders(list)
+      const active = await api.providerGetActive()
+      setActiveProvider(active || null)
     } catch {
-      setOllamaStatus({ installed: false, running: false, modelReady: false })
+      setActiveProvider(null)
     } finally {
       setChecking(false)
     }
@@ -48,11 +47,12 @@ const App: React.FC = () => {
     )
   }
 
-  if (ollamaStatus.running && ollamaStatus.modelReady) {
-    return <MainLayout />
-  }
-
-  return <SetupWizard onSetupComplete={checkOllamaStatus} />
+  return (
+    <>
+      <MainLayout />
+      {showSettings && <Settings />}
+    </>
+  )
 }
 
 export default App

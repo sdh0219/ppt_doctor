@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useStore } from '../store/useStore'
 import type { SlideOutline } from '../types'
 
-export const OutlineEditor: React.FC = () => {
+const OutlineEditor: React.FC = () => {
   const outline = useStore((s) => s.outline)
   const setOutline = useStore((s) => s.setOutline)
   const selectedSlideId = useStore((s) => s.selectedSlideId)
@@ -193,3 +193,5 @@ export const OutlineEditor: React.FC = () => {
     </div>
   )
 }
+
+export default OutlineEditor

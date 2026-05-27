@@ -1,19 +1,27 @@
 import React, { useState } from 'react'
 import { useStore } from '../store/useStore'
+import { api } from '../api'
 import type { Outline, SlideOutline } from '../types'
 
-export const InputBar: React.FC = () => {
+const InputBar: React.FC = () => {
   const [topic, setTopic] = useState('')
   const generating = useStore((s) => s.generating)
   const setGenerating = useStore((s) => s.setGenerating)
   const setOutline = useStore((s) => s.setOutline)
   const setSelectedSlideId = useStore((s) => s.setSelectedSlideId)
+  const activeProvider = useStore((s) => s.activeProvider)
+  const setShowSettings = useStore((s) => s.setShowSettings)
 
   const handleGenerate = async () => {
     if (!topic.trim()) return
+    if (!activeProvider || !activeProvider.apiKey) {
+      alert('请先在设置中配置AI模型供应商')
+      setShowSettings(true)
+      return
+    }
     setGenerating(true)
     try {
-      const result = await window.electronAPI.aiGenerateOutline(topic.trim())
+      const { result } = await api.aiGenerateOutline(topic.trim())
       const parsed = JSON.parse(result) as Outline
       const slides: SlideOutline[] = parsed.slides.map((slide, index) => ({
         id: `slide-${Date.now()}-${index}`,
@@ -56,3 +64,5 @@ export const InputBar: React.FC = () => {
     </div>
   )
 }
+
+export default InputBar

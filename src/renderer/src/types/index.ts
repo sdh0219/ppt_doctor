@@ -12,13 +12,14 @@ export interface Outline {
   slides: SlideOutline[]
 }
 
-export interface OllamaStatus {
-  installed: boolean
-  running: boolean
-  modelReady: boolean
+export interface ProviderConfig {
+  id: string
+  name: string
+  apiKey: string
+  baseUrl: string
   modelName: string
-  downloading: boolean
-  downloadProgress: number
+  enabled: boolean
+  isDefault: boolean
 }
 
 export interface PptTemplate {
@@ -38,8 +39,10 @@ export interface AppStore {
   addSlide: (index: number) => void
   removeSlide: (id: string) => void
   moveSlide: (fromIndex: number, toIndex: number) => void
-  ollamaStatus: OllamaStatus
-  setOllamaStatus: (status: Partial<OllamaStatus>) => void
+  providers: ProviderConfig[]
+  setProviders: (providers: ProviderConfig[]) => void
+  activeProvider: ProviderConfig | null
+  setActiveProvider: (provider: ProviderConfig | null) => void
   generating: boolean
   setGenerating: (val: boolean) => void
   currentTemplate: PptTemplate
@@ -48,4 +51,6 @@ export interface AppStore {
   setSelectedSlideId: (id: string | null) => void
   pptFilePath: string | null
   setPptFilePath: (path: string | null) => void
+  showSettings: boolean
+  setShowSettings: (val: boolean) => void
 }

@@ -2,7 +2,7 @@ import React from 'react'
 import { useStore } from '../store/useStore'
 import type { SlideOutline } from '../types'
 
-export const PptPreview: React.FC = () => {
+const PptPreview: React.FC = () => {
   const outline = useStore((s) => s.outline)
   const selectedSlideId = useStore((s) => s.selectedSlideId)
 
@@ -147,3 +147,5 @@ export const PptPreview: React.FC = () => {
     </div>
   )
 }
+
+export default PptPreview

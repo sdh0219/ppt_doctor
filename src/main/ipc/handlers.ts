@@ -1,39 +1,59 @@
 import { ipcMain, dialog, BrowserWindow } from 'electron'
-import { OllamaService } from '../services/ollama'
+import { AIService, ProviderManager, ProviderConfig } from '../services/aiService'
 import { PptGenerator } from '../services/pptGenerator'
-import { OllamaInstaller } from '../services/ollamaInstaller'
 
-const ollamaService = new OllamaService()
+const providerManager = new ProviderManager()
+const aiService = new AIService(providerManager)
 const pptGenerator = new PptGenerator()
-const ollamaInstaller = new OllamaInstaller()
 
 export function registerIpcHandlers(mainWindow: BrowserWindow): void {
-  ipcMain.handle('ollama:check-status', async () => {
-    return ollamaService.checkStatus()
+  ipcMain.handle('provider:get-all', async () => {
+    return providerManager.getAll()
   })
 
-  ipcMain.handle('ollama:install', async () => {
-    return ollamaInstaller.install(mainWindow)
+  ipcMain.handle('provider:get-by-id', async (_event, id: string) => {
+    return providerManager.getById(id)
   })
 
-  ipcMain.handle('ollama:pull-model', async (_event, modelName: string) => {
-    return ollamaService.pullModel(modelName, mainWindow)
+  ipcMain.handle('provider:get-active', async () => {
+    return providerManager.getActive()
   })
 
-  ipcMain.handle('ollama:start', async () => {
-    return ollamaInstaller.startOllama()
+  ipcMain.handle('provider:add', async (_event, provider: Omit<ProviderConfig, 'id'>) => {
+    return providerManager.add(provider)
+  })
+
+  ipcMain.handle('provider:update', async (_event, id: string, updates: Partial<ProviderConfig>) => {
+    return providerManager.update(id, updates)
+  })
+
+  ipcMain.handle('provider:delete', async (_event, id: string) => {
+    return providerManager.delete(id)
+  })
+
+  ipcMain.handle('provider:set-default', async (_event, id: string) => {
+    providerManager.setDefault(id)
+    return true
+  })
+
+  ipcMain.handle('provider:test-connection', async (_event, provider: ProviderConfig) => {
+    return aiService.testConnection(provider)
+  })
+
+  ipcMain.handle('provider:fetch-models', async (_event, provider: ProviderConfig) => {
+    return aiService.fetchModels(provider)
   })
 
   ipcMain.handle('ai:generate-outline', async (_event, topic: string) => {
-    return ollamaService.generateOutline(topic)
+    return aiService.generateOutline(topic)
   })
 
   ipcMain.handle('ai:expand-content', async (_event, slideTitle: string, bulletPoints: string[]) => {
-    return ollamaService.expandContent(slideTitle, bulletPoints)
+    return aiService.expandContent(slideTitle, bulletPoints)
   })
 
   ipcMain.handle('ai:refine-outline', async (_event, outlineJson: string) => {
-    return ollamaService.refineOutline(outlineJson)
+    return aiService.refineOutline(outlineJson)
   })
 
   ipcMain.handle('ppt:export', async (_event, outline: unknown) => {

@@ -1,15 +1,25 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
+export interface ProviderConfig {
+  id: string
+  name: string
+  apiKey: string
+  baseUrl: string
+  modelName: string
+  enabled: boolean
+  isDefault: boolean
+}
+
 export interface ElectronAPI {
-  ollamaCheckStatus: () => Promise<{
-    installed: boolean
-    running: boolean
-    modelReady: boolean
-    modelName: string
-  }>
-  ollamaInstall: () => Promise<boolean>
-  ollamaPullModel: (modelName: string) => Promise<void>
-  ollamaStart: () => Promise<boolean>
+  providerGetAll: () => Promise<ProviderConfig[]>
+  providerGetById: (id: string) => Promise<ProviderConfig | undefined>
+  providerGetActive: () => Promise<ProviderConfig | undefined>
+  providerAdd: (provider: Omit<ProviderConfig, 'id'>) => Promise<ProviderConfig>
+  providerUpdate: (id: string, updates: Partial<ProviderConfig>) => Promise<ProviderConfig | undefined>
+  providerDelete: (id: string) => Promise<boolean>
+  providerSetDefault: (id: string) => Promise<boolean>
+  providerTestConnection: (provider: ProviderConfig) => Promise<boolean>
+  providerFetchModels: (provider: ProviderConfig) => Promise<string[]>
   aiGenerateOutline: (topic: string) => Promise<string>
   aiExpandContent: (slideTitle: string, bulletPoints: string[]) => Promise<string>
   aiRefineOutline: (outlineJson: string) => Promise<string>
@@ -17,15 +27,21 @@ export interface ElectronAPI {
   pptGenerate: (outlineJson: string, templateJson: string) => Promise<unknown>
   pptSave: (outlineJson: string, templateJson: string) => Promise<string | null>
   pptExportPreview: (outlineJson: string, templateJson: string) => Promise<unknown[]>
-  onOllamaDownloadProgress: (callback: (data: { status: string; progress: number }) => void) => () => void
-  onOllamaInstallProgress: (callback: (data: { status: string; message: string; progress?: number }) => void) => () => void
 }
 
 const api: ElectronAPI = {
-  ollamaCheckStatus: () => ipcRenderer.invoke('ollama:check-status'),
-  ollamaInstall: () => ipcRenderer.invoke('ollama:install'),
-  ollamaPullModel: (modelName: string) => ipcRenderer.invoke('ollama:pull-model', modelName),
-  ollamaStart: () => ipcRenderer.invoke('ollama:start'),
+  providerGetAll: () => ipcRenderer.invoke('provider:get-all'),
+  providerGetById: (id: string) => ipcRenderer.invoke('provider:get-by-id', id),
+  providerGetActive: () => ipcRenderer.invoke('provider:get-active'),
+  providerAdd: (provider: Omit<ProviderConfig, 'id'>) => ipcRenderer.invoke('provider:add', provider),
+  providerUpdate: (id: string, updates: Partial<ProviderConfig>) =>
+    ipcRenderer.invoke('provider:update', id, updates),
+  providerDelete: (id: string) => ipcRenderer.invoke('provider:delete', id),
+  providerSetDefault: (id: string) => ipcRenderer.invoke('provider:set-default', id),
+  providerTestConnection: (provider: ProviderConfig) =>
+    ipcRenderer.invoke('provider:test-connection', provider),
+  providerFetchModels: (provider: ProviderConfig) =>
+    ipcRenderer.invoke('provider:fetch-models', provider),
   aiGenerateOutline: (topic: string) => ipcRenderer.invoke('ai:generate-outline', topic),
   aiExpandContent: (slideTitle: string, bulletPoints: string[]) =>
     ipcRenderer.invoke('ai:expand-content', slideTitle, bulletPoints),
@@ -36,20 +52,7 @@ const api: ElectronAPI = {
   pptSave: (outlineJson: string, templateJson: string) =>
     ipcRenderer.invoke('ppt:save', outlineJson, templateJson),
   pptExportPreview: (outlineJson: string, templateJson: string) =>
-    ipcRenderer.invoke('ppt:export-preview', outlineJson, templateJson),
-  onOllamaDownloadProgress: (callback) => {
-    const handler = (_event: Electron.IpcRendererEvent, data: { status: string; progress: number }) => callback(data)
-    ipcRenderer.on('ollama:download-progress', handler)
-    return () => ipcRenderer.removeListener('ollama:download-progress', handler)
-  },
-  onOllamaInstallProgress: (callback) => {
-    const handler = (
-      _event: Electron.IpcRendererEvent,
-      data: { status: string; message: string; progress?: number }
-    ) => callback(data)
-    ipcRenderer.on('ollama:install-progress', handler)
-    return () => ipcRenderer.removeListener('ollama:install-progress', handler)
-  }
+    ipcRenderer.invoke('ppt:export-preview', outlineJson, templateJson)
 }
 
 contextBridge.exposeInMainWorld('electronAPI', api)

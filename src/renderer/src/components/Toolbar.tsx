@@ -1,7 +1,7 @@
 import React from 'react'
 import { useStore } from '../store/useStore'
 
-export const Toolbar: React.FC = () => {
+const Toolbar: React.FC = () => {
   const outline = useStore((s) => s.outline)
   const generating = useStore((s) => s.generating)
   const setGenerating = useStore((s) => s.setGenerating)
@@ -52,3 +52,5 @@ export const Toolbar: React.FC = () => {
     </div>
   )
 }
+
+export default Toolbar
