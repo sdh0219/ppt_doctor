@@ -1,5 +1,6 @@
 import React from 'react'
 import { useStore } from '../store/useStore'
+import { api } from '../api'
 
 const Toolbar: React.FC = () => {
   const outline = useStore((s) => s.outline)
@@ -10,10 +11,7 @@ const Toolbar: React.FC = () => {
   const handleExport = async () => {
     if (!outline) return
     try {
-      const filePath = await window.electronAPI.pptExport(outline)
-      if (filePath) {
-        alert(`PPT已导出到：${filePath}`)
-      }
+      await api.pptExport(outline)
     } catch (err) {
       alert(`导出失败：${err}`)
     }
@@ -23,7 +21,7 @@ const Toolbar: React.FC = () => {
     if (!outline) return
     setGenerating(true)
     try {
-      const result = await window.electronAPI.aiGenerateOutline(outline.title)
+      const { result } = await api.aiGenerateOutline(outline.title)
       const parsed = JSON.parse(result)
       setOutline({ ...parsed, slides: parsed.slides })
     } catch (err) {
